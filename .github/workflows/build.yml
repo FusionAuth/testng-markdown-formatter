@@ -1,8 +1,11 @@
----
 name: build
 
 on:
   - push
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   build:
@@ -12,41 +15,31 @@ jobs:
         shell: /usr/bin/bash -l -e -o pipefail {0}
     steps:
       - name: checkout
-        uses: actions/checkout@v4
-      - name: setup java
-        uses: actions/setup-java@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: aws-auth
+        uses: fusionauth-eng/actions/aws-auth@v1
         with:
-          distribution: 'temurin'
-          # The second value should be the default. Savant itself must run on Java 21. It's not Java 25
-          # compatible. But we make Java 25 available for Savant to use.
-          java-version: |
-            25
-            21
-      - name: savant setup
+          aws-region: us-west-2
+          environment: svc
+
+      - name: setup CodeArtifact token
         run: |
-          curl -O https://repository.savantbuild.org/org/savantbuild/savant-core/2.2.0/savant-2.2.0.tar.gz
-          tar xzvf savant-2.2.0.tar.gz
-          savant-2.2.0/bin/sb --version
-          SAVANT_PATH=$(realpath -s "./savant-2.2.0/bin")
-          echo "${SAVANT_PATH}" >> $GITHUB_PATH
-          mkdir -p ~/.savant/plugins
-          # For now, using the JDK that comes on the GHA runner
-          cat << EOF > ~/.savant/plugins/org.savantbuild.plugin.java.properties
-          25=${JAVA_HOME_25_X64}
-          21=${JAVA_HOME_21_X64}
-          EOF
-      # Takes some time, better to tell difference between this step and actual test run time
-      - name: compile/pull Savant dependencies
-        run: |
-          $JAVA_HOME/bin/java -version
-          sb --version
-          sb clean compile
-      - name: run tests/integrate
-        run: |
-          sb clean int
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain fusionauth-svc --domain-owner 752443094709 --region us-west-2 --query authorizationToken --output text)"
+          echo "::add-mask::${CODEARTIFACT_AUTH_TOKEN}"
+          echo "CODEARTIFACT_AUTH_TOKEN=${CODEARTIFACT_AUTH_TOKEN}" >> $GITHUB_ENV
+
+      - name: setup mise
+        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          version: 2026.11.7
+
+      - name: run tests
+        run: gradle clean build
+
       - name: capture reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success() || failure() # always run even if the previous step fails
         with:
           name: testng_reports
-          path: build/test-reports/
+          path: build/reports/tests/test/

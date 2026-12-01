@@ -29,4 +29,4 @@ Number of failures to show details of - `testng_markdown_test_failure_limit`
 
 # Building
 
-`sb clean test`
+`gradle clean test` (run through [Mise](https://mise.jdx.dev); `mise.toml` pins Gradle and Java)
