@@ -34,27 +34,55 @@ tasks.withType(Javadoc).configureEach {
   options.addStringOption("Xdoclint:none", "-quiet")
 }
 
-// This public library is released to Maven Central, not CodeArtifact, so there is deliberately no remote publishing
-// repository here: CodeArtifact is only used to resolve dependencies (see settings.gradle). The publication stays for publishToMavenLocal.
+// This public library is released to Maven Central from a developer's machine (never from GitHub Actions), not to CodeArtifact;
+// CodeArtifact is only used to resolve dependencies (see settings.gradle).
+//
+// To release: set centralUsername and centralPassword (a Central Portal user token) and signing.gnupg.keyName in your own
+// ~/.gradle/gradle.properties, unlock the key in gpg-agent, then run `gradle publish`. That uploads to the Central Portal's
+// OSSRH Staging API compatibility endpoint; finish the release in the Central Portal (Deployments), or by POSTing to
+// https://ossrh-staging-api.central.sonatype.com/manual/upload/defaultRepository/io.fusionauth
 publishing {
   publications {
     mavenJava(MavenPublication) {
       from components.java
       pom {
+        // Maven Central requires name, description, url, license, developers and scm
+        name = "testng-markdown-formatter"
+        description = "A TestNG reporter that writes the test results as markdown"
+        url = "https://github.com/FusionAuth/testng-markdown-formatter"
         licenses {
           license {
             name = "ApacheV2_0"
             url = "https://www.apache.org/licenses/LICENSE-2.0"
           }
         }
+        developers {
+          developer {
+            name = "FusionAuth"
+            url = "https://fusionauth.io"
+          }
+        }
+        scm {
+          connection = "scm:git:https://github.com/FusionAuth/testng-markdown-formatter.git"
+          developerConnection = "scm:git:git@github.com:FusionAuth/testng-markdown-formatter.git"
+          url = "https://github.com/FusionAuth/testng-markdown-formatter"
+        }
       }
+    }
+  }
+  repositories {
+    maven {
+      // Credentials come from the centralUsername and centralPassword Gradle properties
+      name = "central"
+      url = uri("https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/")
+      credentials(PasswordCredentials)
     }
   }
 }
 
 // Published artifacts must be signed with a local gpg key. The key name is personal config: set
 // signing.gnupg.keyName=<fingerprint> in ~/.gradle/gradle.properties (never in this repo) and unlock the key in gpg-agent first.
-// Signing is only required for a remote publish (none is configured here); build, test and publishToMavenLocal work without a key.
+// Signing is only required for a remote publish; build, test and publishToMavenLocal work without a key configured.
 signing {
   setRequired { gradle.taskGraph.allTasks.any { it instanceof PublishToMavenRepository } }
   if (project.hasProperty("signing.gnupg.keyName")) {
