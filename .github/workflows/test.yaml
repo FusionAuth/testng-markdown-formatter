@@ -17,18 +17,6 @@ jobs:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: aws-auth
-        uses: fusionauth-eng/actions/aws-auth@v1
-        with:
-          aws-region: us-west-2
-          environment: svc
-
-      - name: setup CodeArtifact token
-        run: |
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain fusionauth-svc --domain-owner 752443094709 --region us-west-2 --query authorizationToken --output text)"
-          echo "::add-mask::${CODEARTIFACT_AUTH_TOKEN}"
-          echo "CODEARTIFACT_AUTH_TOKEN=${CODEARTIFACT_AUTH_TOKEN}" >> $GITHUB_ENV
-
       - name: setup mise
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
