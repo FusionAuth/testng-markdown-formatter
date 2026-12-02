@@ -34,8 +34,8 @@ tasks.withType(Javadoc).configureEach {
   options.addStringOption("Xdoclint:none", "-quiet")
 }
 
-// This public library is released to Maven Central from a developer's machine (never from GitHub Actions), not to CodeArtifact;
-// CodeArtifact is only used to resolve dependencies (see settings.gradle).
+// This public library resolves from and is released to Maven Central (from a developer's machine, never from GitHub Actions),
+// not CodeArtifact.
 //
 // To release: set centralUsername and centralPassword (a Central Portal user token) and signing.gnupg.keyName in your own
 // ~/.gradle/gradle.properties, unlock the key in gpg-agent, then run `gradle publish`. That uploads to the Central Portal's
