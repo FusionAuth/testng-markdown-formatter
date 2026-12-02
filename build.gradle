@@ -80,15 +80,15 @@ publishing {
   }
 }
 
-// Promotes the artifacts that `gradle publish` uploaded to the Central staging API into a Central Portal deployment. Run it after
-// `gradle publish`. By default the deployment waits in the Central Portal (Deployments) for you to click Publish; pass
-// -PcentralPublishingType=automatic to release as soon as validation passes. A release on Central is permanent.
+// Promotes the artifacts that `gradle publish` uploaded to the Central staging API into a Central Portal deployment and publishes
+// it as soon as validation passes. Run it after `gradle publish`. A release on Central is permanent. To only create the deployment
+// and publish it yourself from the Central Portal (Deployments), pass -PcentralPublishingType=user_managed.
 tasks.register("releaseToCentral") {
-  description = "Promotes the uploaded artifacts to a Central Portal deployment (permanent once published)"
+  description = "Promotes the uploaded artifacts to a Central Portal deployment and publishes it (permanent)"
   group = "publishing"
   def username = providers.gradleProperty("centralUsername")
   def password = providers.gradleProperty("centralPassword")
-  def publishingType = providers.gradleProperty("centralPublishingType").orElse("user_managed")
+  def publishingType = providers.gradleProperty("centralPublishingType").orElse("automatic")
   def namespace = project.group.toString()
   doLast {
     if (!username.present || !password.present) {
