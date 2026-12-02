@@ -1,13 +1,1 @@
-apply from: "gradle/codeArtifactTokenFetcher.groovy"
-
-dependencyResolutionManagement {
-  repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
-  repositories {
-    maven {
-      url = gradle.codeArtifactMavenCentralUrl
-      gradle.codeArtifactCredentials(it)
-    }
-  }
-}
-
 rootProject.name = "testng-markdown-formatter"
