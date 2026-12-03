@@ -47,7 +47,7 @@ centralPassword=<password>>
 
 To publish an artifact in Sonatype, run: 
 ```shell
-gradle jreleaserDeploy
+gradle clean publish jreleaserDeploy
 ```
 If you want to stage an artifact in Sonatype first, then manally deploy it from https://central.sonatype.com, run:
 ```shell
