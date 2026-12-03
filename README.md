@@ -30,3 +30,26 @@ Number of failures to show details of - `testng_markdown_test_failure_limit`
 # Building
 
 `gradle clean test` (run through [Mise](https://mise.jdx.dev); `mise.toml` pins Gradle and Java)
+
+# Publishing to Maven Central
+
+## Prerequisites
+
+You must have a valid GPG signing key and sonatype credentials configured in `~/.gradle/gradle.properties`:
+```
+signing.gnupg.keyName=<key>
+signing.gnupg.passphrase=<passphrase>
+centralUsername=<username>
+centralPassword=<password>>
+```
+
+## Publishing
+
+To publish an artifact in Sonatype, run: 
+```shell
+gradle jreleaserDeploy
+```
+If you want to stage an artifact in Sonatype first, then manally deploy it from https://central.sonatype.com, run:
+```shell
+JRELEASER_MAVENCENTRAL_STAGE=UPLOAD gradle jreleaserDeploy
+```
